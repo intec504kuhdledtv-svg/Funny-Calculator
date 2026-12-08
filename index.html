@@ -1,493 +1,142 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MemeCalc - Number Explorer</title>
-<meta name="description" content="Calculate, discover viral memes and explore over 100 amazing number facts!">
-
-<!-- GOOGLE ADSENSE: ADD YOUR APPROVED PUBLISHER ID -->
-<!--
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
--->
-
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;padding:24px 15px;
- background:radial-gradient(ellipse at top,#172554,#020617 70%);
- color:white;font-family:system-ui,sans-serif;
- display:flex;align-items:center;flex-direction:column
-}
-header{text-align:center;margin:10px 0 25px}
-.logo{font-size:40px}
-h1{margin:5px;color:#38bdf8;font-size:30px}
-header p{color:#94a3b8;margin:5px}
-.container{width:100%;max-width:390px}
-.calculator{
- background:#111c32;padding:20px;border-radius:25px;
- border:1px solid #263b5c;
- box-shadow:0 20px 60px #0008
-}
-.display{
- width:100%;height:85px;background:#020617;
- border:1px solid #263b5c;border-radius:15px;
- color:white;font-size:32px;text-align:right;
- padding:15px;margin-bottom:15px;outline:none
-}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-button{
- border:0;border-radius:13px;padding:18px 5px;
- font-size:19px;font-weight:700;
- background:#24334d;color:white;cursor:pointer;
- transition:transform .15s,filter .15s
-}
-button:hover{filter:brightness(1.2)}
-button:active{transform:scale(.94)}
-.op{background:#075985}
-.clear{background:#991b1b}
-.equal{background:#16a34a;grid-column:span 2}
-.ad{
- margin-top:20px;min-height:90px;
- border:1px dashed #475569;border-radius:15px;
- display:flex;align-items:center;justify-content:center;
- color:#64748b;font-size:12px;text-align:center;padding:10px
-}
-.status{
- margin-top:18px;padding:16px;background:#111c32;
- border-radius:16px;color:#94a3b8;text-align:center;font-size:13px
-}
-footer{margin:25px;color:#64748b;font-size:12px;text-align:center}
-
-/* MEME BOT */
-.bot-wrap{
- position:fixed;right:18px;bottom:20px;
- z-index:20;display:flex;align-items:flex-end;
- gap:10px;max-width:min(410px,calc(100vw - 25px));
- pointer-events:none;
-}
-.bot{
- font-size:65px;line-height:1;
- filter:drop-shadow(0 8px 12px #0008);
- transform:translateX(130px) scale(.5);
- opacity:0;
- flex-shrink:0;
-}
-.bot-wrap.active .bot{
- animation:botEnter .75s cubic-bezier(.2,1.5,.5,1) forwards,
-            botFloat 2s ease-in-out .75s infinite;
-}
-@keyframes botEnter{
- 0%{transform:translateX(130px) scale(.4);opacity:0}
- 70%{transform:translateX(-8px) scale(1.15);opacity:1}
- 100%{transform:translateX(0) scale(1);opacity:1}
-}
-@keyframes botFloat{
- 0%,100%{transform:translateY(0)}
- 50%{transform:translateY(-8px)}
-}
-.speech{
- background:#13243f;border:1px solid #38bdf8;
- border-radius:19px;padding:15px;
- box-shadow:0 12px 40px #0009;
- min-width:0;flex:1;
- opacity:0;transform:translateY(15px) scale(.9);
- pointer-events:auto;
-}
-.bot-wrap.active .speech{
- animation:speechEnter .4s ease .3s forwards
-}
-@keyframes speechEnter{
- to{opacity:1;transform:translateY(0) scale(1)}
-}
-.speech-top{
- display:flex;align-items:center;justify-content:space-between;
- gap:8px;margin-bottom:8px
-}
-.speech-title{color:#38bdf8;font-size:12px;font-weight:900}
-.speech-number{font-size:24px;color:#facc15;font-weight:900}
-.speech-text{
- color:#e2e8f0;font-size:13px;line-height:1.5;
- overflow-wrap:anywhere
-}
-.speech-actions{display:flex;gap:7px;margin-top:12px}
-.speech-actions button{
- padding:9px 12px;font-size:12px;flex:1
-}
-.share{background:#16a34a}
-.dismiss{background:#334155}
-.bot-close{
- background:transparent;padding:2px 6px;color:#94a3b8;
- font-size:19px
-}
-.bot-wrap.hidden{display:none}
-
-@media(max-width:480px){
- body{padding:15px 12px}
- .calculator{padding:15px}
- button{padding:17px 4px}
- .bot-wrap{right:10px;bottom:12px}
- .bot{font-size:53px}
- .speech{padding:12px}
- .speech-text{font-size:12px}
-}
+  .mc-wrap { max-width: 420px; margin: 0 auto; font-family: system-ui, sans-serif; padding: 16px; }
+  .mc-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mc-tab { flex: 1; padding: 10px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: #e2e8f0; }
+  .mc-tab.active { background: #2563eb; color: #fff; }
+  .mc-panel { display: none; background: #f8fafc; padding: 16px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .mc-panel.active { display: block; }
+  .mc-screen { background: #0f172a; color: #38bdf8; font-size: 28px; text-align: right; padding: 14px; border-radius: 10px; margin-bottom: 12px; font-weight: bold; }
+  .mc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mc-btn { padding: 14px; font-size: 18px; border: none; border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+  .mc-btn.eq { background: #2563eb; color: #fff; }
+  .aura-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+  
+  /* Slide-In Side Character */
+  .buddy-box {
+    position: fixed; bottom: 20px; right: -340px; width: 290px;
+    display: flex; align-items: flex-end; gap: 10px; z-index: 9999;
+    transition: right 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .buddy-box.show { right: 14px; }
+  .buddy-bubble {
+    background: #1e293b; color: #fff; padding: 12px 14px; border-radius: 14px 14px 4px 14px;
+    font-size: 13px; line-height: 1.4; box-shadow: 0 8px 20px rgba(0,0,0,0.2); position: relative;
+  }
+  .buddy-close { position: absolute; top: 4px; right: 8px; cursor: pointer; font-size: 12px; color: #94a3b8; }
+  .buddy-avatar {
+    font-size: 46px; background: #fde047; border-radius: 50%; width: 64px; height: 64px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: bounce 1.5s infinite;
+  }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 </style>
-</head>
 
-<body>
-
-<header>
- <div class="logo">🧮</div>
- <h1>MEMECALC</h1>
- <p>Numbers have stories. Find yours. 🚀</p>
-</header>
-
-<main class="container">
- <div class="calculator">
-  <input class="display" id="display" value="0" readonly>
-  <div class="grid">
-   <button class="clear" onclick="clearCalc()">AC</button>
-   <button onclick="del()">⌫</button>
-   <button class="op" onclick="add('%')">%</button>
-   <button class="op" onclick="add('/')">÷</button>
-
-   <button onclick="add('7')">7</button>
-   <button onclick="add('8')">8</button>
-   <button onclick="add('9')">9</button>
-   <button class="op" onclick="add('*')">×</button>
-
-   <button onclick="add('4')">4</button>
-   <button onclick="add('5')">5</button>
-   <button onclick="add('6')">6</button>
-   <button class="op" onclick="add('-')">−</button>
-
-   <button onclick="add('1')">1</button>
-   <button onclick="add('2')">2</button>
-   <button onclick="add('3')">3</button>
-   <button class="op" onclick="add('+')">+</button>
-
-   <button onclick="add('0')">0</button>
-   <button onclick="add('.')">.</button>
-   <button class="equal" onclick="calculate()">=</button>
+<div class="mc-wrap">
+  <div class="mc-tabs">
+    <button class="mc-tab active" onclick="switchTab('num', this)">🧮 Number Explorer</button>
+    <button class="mc-tab" onclick="switchTab('aura', this)">✨ Aura Meter</button>
   </div>
- </div>
 
- <!-- GOOGLE ADSENSE AD SPACE -->
- <div class="ad">
-  <!-- Add your approved AdSense ad unit here -->
-  ADVERTISEMENT SPACE
- </div>
-
- <div class="status" id="status">
-  🤖 Meme Bot is waiting for your next calculation!
- </div>
-</main>
-
-<!-- ANIMATED MEME BOT -->
-<div class="bot-wrap hidden" id="botWrap">
- <div class="bot" id="bot">🤖</div>
- <div class="speech">
-  <div class="speech-top">
-   <span class="speech-title">🤖 MEME BOT</span>
-   <button class="bot-close" onclick="closeBot()" aria-label="Close">×</button>
+  <!-- Tab 1: Number Explorer -->
+  <div id="tab-num" class="mc-panel active">
+    <div id="calc-display" class="mc-screen">0</div>
+    <div class="mc-grid">
+      <button class="mc-btn" onclick="press('7')">7</button>
+      <button class="mc-btn" onclick="press('8')">8</button>
+      <button class="mc-btn" onclick="press('9')">9</button>
+      <button class="mc-btn" onclick="press('/')">÷</button>
+      <button class="mc-btn" onclick="press('4')">4</button>
+      <button class="mc-btn" onclick="press('5')">5</button>
+      <button class="mc-btn" onclick="press('6')">6</button>
+      <button class="mc-btn" onclick="press('*')">×</button>
+      <button class="mc-btn" onclick="press('1')">1</button>
+      <button class="mc-btn" onclick="press('2')">2</button>
+      <button class="mc-btn" onclick="press('3')">3</button>
+      <button class="mc-btn" onclick="press('-')">−</button>
+      <button class="mc-btn" onclick="clearCalc()">AC</button>
+      <button class="mc-btn" onclick="press('0')">0</button>
+      <button class="mc-btn eq" onclick="calculate()">=</button>
+      <button class="mc-btn" onclick="press('+')">+</button>
+    </div>
   </div>
-  <div class="speech-number" id="botNumber">67</div>
-  <div class="speech-text" id="botText">Loading...</div>
-  <div class="speech-actions">
-   <button class="share" onclick="share()">Share 🔥</button>
-   <button class="dismiss" onclick="closeBot()">Close</button>
+
+  <!-- Tab 2: Aura & Slang Calculator -->
+  <div id="tab-aura" class="mc-panel">
+    <label class="aura-item"><span>Tripped in public & played it off</span><input type="checkbox" value="-500" class="aura-chk"></label>
+    <label class="aura-item"><span>Guessed the exact time before checking</span><input type="checkbox" value="1000" class="aura-chk"></label>
+    <label class="aura-item"><span>Said "you too" when waiter said enjoy food</span><input type="checkbox" value="-2500" class="aura-chk"></label>
+    <label class="aura-item"><span>Parallel parked on the first try</span><input type="checkbox" value="3000" class="aura-chk"></label>
+    <label class="aura-item"><span>Sent a risky text & didn't double-text</span><input type="checkbox" value="5000" class="aura-chk"></label>
+    <button class="mc-btn eq" style="width:100%; margin-top:8px;" onclick="calcAura()">Calculate My Aura 🔥</button>
   </div>
- </div>
 </div>
 
-<footer>MEMECALC © 2026 · Made for fun ❤️</footer>
+<!-- Side Slide-In Character -->
+<div id="buddy" class="buddy-box">
+  <div class="buddy-bubble">
+    <span class="buddy-close" onclick="hideBuddy()">✕</span>
+    <strong id="buddy-title">Number Buddy:</strong>
+    <div id="buddy-text">Type a number and hit = for lore!</div>
+  </div>
+  <div id="buddy-face" class="buddy-avatar">🤓</div>
+</div>
 
 <script>
-const display=document.getElementById('display');
-let expression='';
-let lastFact='';
+  let expr = "";
+  const memeFacts = {
+    "404": "404: Social life not found. Even your calculator is judging you.",
+    "67": "6-7! Certified brainrot unlocked. Touch grass immediately.",
+    "100": "100% — Keeping it real since day one. +500 Aura.",
+    "1000": "1,000! Main character energy detected.",
+    "7": "Thala for a reason! +7,000 Aura automatically credited."
+  };
 
-const facts=[
-["0","🔢 ZERO","Zero is the only number that is neither positive nor negative."],
-["1","☝️ NUMBER ONE","One is the multiplicative identity: any number multiplied by one stays the same."],
-["2","✌️ EVEN NUMBER","Two is the only even prime number."],
-["3","🔺 THREE","A triangle has three sides."],
-["4","🎮 GAMING","Four players often make a classic multiplayer squad."],
-["5","⭐ FIVE","A standard human hand has five fingers."],
-["6","🔥 SIX","A cube has six faces."],
-["7","🏏 THALA","Seven is famously associated with MS Dhoni's jersey number."],
-["8","♾️ INFINITY","Turn the number 8 sideways and it resembles the infinity symbol."],
-["9","🧠 NINE","Multiples of nine have digits that add up to a multiple of nine."],
-["10","💯 TEN","Our everyday decimal number system is based on ten digits."],
-["11","⚽ FOOTBALL","A football team has eleven players on the field."],
-["12","🕒 TWELVE","A clock face traditionally has twelve hour numbers."],
-["13","👀 THIRTEEN","Thirteen is often considered unlucky in some cultures."],
-["14","📅 FOURTEEN","Two weeks contain fourteen days."],
-["15","⏱️ FIFTEEN","A quarter of an hour is fifteen minutes."],
-["16","💾 SIXTEEN","Sixteen is 2 to the power of 4."],
-["17","🎯 SEVENTEEN","Seventeen is a prime number."],
-["18","🔞 EIGHTEEN","Eighteen is the age of adulthood in many countries."],
-["19","🧮 NINETEEN","Nineteen is a prime number."],
-["20","✌️ TWENTY","A standard deck has twenty-two major and minor cards? No: twenty-two major arcana cards in tarot."],
-["21","🎲 TWENTY-ONE","Twenty-one is a popular card-game target."],
-["22","⚽ TWENTY-TWO","Two football teams field twenty-two players in total."],
-["23","🏀 MICHAEL JORDAN","Twenty-three is famously associated with Michael Jordan's basketball jersey."],
-["24","⏰ TIME","A day contains 24 hours."],
-["25","💯 QUARTER","Twenty-five percent is one quarter."],
-["26","🔤 ALPHABET","The English alphabet has 26 letters."],
-["27","🧩 TWENTY-SEVEN","A standard 3×3×3 Rubik's Cube has 27 small cube positions."],
-["28","📅 FEBRUARY","February has 28 days in a common year."],
-["29","📅 LEAP YEAR","February has 29 days in a leap year."],
-["30","⏱️ THIRTY","Half an hour contains thirty minutes."],
-["31","📅 CALENDAR","Seven months of the year have 31 days."],
-["32","🎮 GAMING","32-bit computing uses 32 binary digits in a word."],
-["33","🎂 THIRTY-THREE","33 is a multiple of eleven."],
-["34","🧮 MATH","34 is the ninth Fibonacci number."],
-["35","🎬 THIRTY-FIVE","35mm film became a major format in cinema."],
-["36","🔢 THIRTY-SIX","36 is a square number: 6 × 6."],
-["37","🧠 PRIME","37 is a prime number."],
-["38","🔢 THIRTY-EIGHT","38 is an even number."],
-["39","🔢 THIRTY-NINE","39 is 3 multiplied by 13."],
-["40","📚 FORTY","Forty is the only number whose letters are in alphabetical order in English."],
-["41","🧠 PRIME","41 is a prime number."],
-["42","🌌 ANSWER TO LIFE","42 is the famous answer to life, the universe and everything in The Hitchhiker's Guide to the Galaxy."],
-["43","🧠 PRIME","43 is a prime number."],
-["44","🔢 FORTY-FOUR","44 is a repeated-digit number."],
-["45","📐 ANGLES","A 45-degree angle is half of a right angle."],
-["46","🧬 SCIENCE","Humans typically have 46 chromosomes."],
-["47","🧠 PRIME","47 is a prime number."],
-["48","⏰ TIME","48 hours equal two days."],
-["49","🔢 SQUARE","49 is 7 squared."],
-["50","🎉 FIFTY","Fifty years make half a century."],
-["51","🃏 CARDS","A standard deck has 52 cards, without jokers."],
-["52","🃏 DECK","A standard deck of playing cards has 52 cards."],
-["53","🧠 PRIME","53 is a prime number."],
-["54","🔢 MATH","54 is six multiplied by nine."],
-["55","🔢 DOUBLE","55 is the tenth Fibonacci number."],
-["56","🔢 FIFTY-SIX","56 is seven times eight."],
-["57","🧠 MATH","57 is often called a pseudoprime in elementary number theory."],
-["58","🔢 FIFTY-EIGHT","58 is an even number."],
-["59","🧠 PRIME","59 is a prime number."],
-["60","⏰ TIME","One minute has 60 seconds."],
-["61","🧠 PRIME","61 is a prime number."],
-["62","🔢 SIXTY-TWO","62 is an even number."],
-["63","🔢 SIXTY-THREE","63 is seven times nine."],
-["64","🎮 GAMING","64 is 2 to the power of 6, and an 8×8 chessboard has 64 squares."],
-["65","🎂 SIXTY-FIVE","65 is five times thirteen."],
-["66","🔥 SIXTY-SIX","66 is a repeated-digit number."],
-["67","🔥 VIRAL MEME","6-7! The viral internet trend associated with basketball edits and social media."],
-["68","🔢 SIXTY-EIGHT","68 is an even number."],
-["69","😏 LEGENDARY MEME","Nice. One of the internet's most recognizable number jokes."],
-["70","🔢 SEVENTY","70 is seven multiplied by ten."],
-["71","🧠 PRIME","71 is a prime number."],
-["72","🎮 GAMING","72 is a multiple of 12."],
-["73","🧠 PRIME","73 is a prime number and has a special place in pop-culture science jokes."],
-["74","🔢 SEVENTY-FOUR","74 is an even number."],
-["75","🎉 THREE-QUARTER","75 percent is three quarters."],
-["76","🎂 SEVENTY-SIX","76 is four times nineteen."],
-["77","🔥 DOUBLE SEVEN","77 is seven times eleven."],
-["78","🃏 TAROT","A traditional tarot deck has 78 cards."],
-["79","🧠 PRIME","79 is a prime number."],
-["80","🎮 EIGHTY","80 is eight times ten."],
-["81","🔢 SQUARE","81 is nine squared."],
-["82","🔢 EIGHTY-TWO","82 is an even number."],
-["83","🧠 PRIME","83 is a prime number."],
-["84","🔢 EIGHTY-FOUR","84 is divisible by many small numbers."],
-["85","🔢 EIGHTY-FIVE","85 is five times seventeen."],
-["86","🍽️ EIGHTY-SIX","86 is slang sometimes used to mean remove or cancel something."],
-["87","🔢 EIGHTY-SEVEN","87 is three times twenty-nine."],
-["88","🎹 PIANO","A standard full-size piano has 88 keys."],
-["89","🧠 PRIME","89 is a prime number and a Fibonacci number."],
-["90","📐 RIGHT ANGLE","A right angle measures 90 degrees."],
-["91","🔢 NINETY-ONE","91 is seven times thirteen."],
-["92","🔢 NINETY-TWO","92 is an even number."],
-["93","🔢 NINETY-THREE","93 is three times thirty-one."],
-["94","🔢 NINETY-FOUR","94 is an even number."],
-["95","🔢 NINETY-FIVE","95 is five times nineteen."],
-["96","🔢 NINETY-SIX","96 is twelve times eight."],
-["97","🧠 PRIME","97 is a prime number."],
-["98","🔢 NINETY-EIGHT","98 is fourteen times seven."],
-["99","💯 ALMOST 100","One short of 100!"],
-["100","💯 PERFECT","100 is ten squared and a perfect score in many grading systems."],
-["101","📚 BEGINNER","101 is commonly used in course titles to mean an introduction to a subject."],
-["108","🧘 CULTURE","108 is a significant number in several Hindu and Buddhist traditions."],
-["111","✨ ANGEL NUMBER","111 is often used in popular numerology."],
-["123","🔢 COUNTING","1, 2, 3 is the classic counting sequence."],
-["143","❤️ SECRET CODE","143 represents I Love You: one, four and three letters."],
-["180","🔄 TURNAROUND","A 180-degree turn points in the opposite direction."],
-["200","💯 TWO HUNDRED","200 is twice 100."],
-["256","💻 COMPUTING","256 is 2 to the power of 8."],
-["300","🎬 MOVIE","300 is the title of a famous historical action film."],
-["360","🎮 FULL CIRCLE","360 degrees make one complete circle."],
-["404","💻 TECH MEME","Error 404: Brain cells not found!"],
-["420","🌿 POP CULTURE","420 is a well-known number in cannabis-related pop culture."],
-["500","💻 SERVER ERROR","HTTP 500 means Internal Server Error."],
-["512","💻 COMPUTING","512 is 2 to the power of 9."],
-["617","🔢 NUMBER","617 is a prime number."],
-["666","👀 POP CULTURE","666 is known in popular culture as the number of the beast."],
-["707","✈️ AVIATION","The Boeing 707 helped usher in the jet age of commercial aviation."],
-["777","🎰 JACKPOT","777 is widely used as a lucky jackpot symbol."],
-["786","✨ CULTURE","786 is used by some Muslims as a symbolic representation associated with a phrase in Arabic."],
-["80085","📟 CLASSIC","A classic calculator joke when viewed upside down."],
-["911","☎️ EMERGENCY","911 is the emergency number in the United States."],
-["999","🚨 EMERGENCY","999 is an emergency telephone number in the UK."],
-["1000","🔢 ONE THOUSAND","One thousand equals ten hundreds."],
-["1024","💻 COMPUTING","1024 is 2 to the power of 10."],
-["1337","🎮 GAMER SLANG","1337 is often written as LEET in old-school internet slang."],
-["1984","📚 LITERATURE","1984 is the title of George Orwell's famous novel."],
-["1947","🇮🇳 HISTORY","India became independent in 1947."],
-["2000","🎉 MILLENNIUM","The year 2000 marked the start of a new millennium year."],
-["2026","🎮 GAMING YEAR","2026 is a big year for gaming and entertainment fans."],
-["9000","⚡ ANIME","It's over 9000! A famous Dragon Ball Z meme."],
-["10000","🔟 TEN THOUSAND","Ten thousand equals one hundred hundreds."]
-];
-
-const factMap=new Map(facts);
-
-function add(v){
- if(display.value==='Error')clearCalc();
- if(expression.length>=35)return;
- expression+=v;
- display.value=expression;
-}
-function clearCalc(){
- expression='';
- display.value='0';
-}
-function del(){
- expression=expression.slice(0,-1);
- display.value=expression||'0';
-}
-
-/* SAFE CALCULATOR */
-function safeCalculate(input){
- const tokens=input.match(/\d*\.?\d+|[()+\-*/%]/g);
- if(!tokens||tokens.join('')!==input)throw Error('Invalid');
-
- let i=0;
- function primary(){
-  let t=tokens[i++];
-  if(t==='+')return primary();
-  if(t==='-')return -primary();
-  if(t==='('){
-   let v=addExpr();
-   if(tokens[i++]!==')')throw Error('Bracket');
-   return v;
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.mc-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.mc-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    hideBuddy();
   }
-  let n=Number(t);
-  if(!Number.isFinite(n))throw Error('Number');
-  return n;
- }
- function mul(){
-  let v=primary();
-  while(['*','/','%'].includes(tokens[i])){
-   let op=tokens[i++],b=primary();
-   if((op==='/'||op==='%')&&b===0)throw Error('Zero');
-   v=op==='*'?v*b:op==='/'?v/b:v%b;
+
+  function press(val) {
+    expr += val;
+    document.getElementById('calc-display').innerText = expr;
   }
-  return v;
- }
- function addExpr(){
-  let v=mul();
-  while(tokens[i]==='+'||tokens[i]==='-'){
-   let op=tokens[i++],b=mul();
-   v=op==='+'?v+b:v-b;
+
+  function clearCalc() {
+    expr = "";
+    document.getElementById('calc-display').innerText = "0";
+    hideBuddy();
   }
-  return v;
- }
- let result=addExpr();
- if(i!==tokens.length||!Number.isFinite(result))throw Error('Invalid');
- return result;
-}
 
-function percent(){
- if(!expression)return;
- try{
-  expression=String(safeCalculate(expression)/100);
-  display.value=expression;
- }catch{
-  expression='';
-  display.value='Error';
- }
-}
-
-function calculate(){
- if(!expression)return;
- try{
-  let result=safeCalculate(expression);
-  result=Number(result.toPrecision(10));
-  expression=String(result);
-  display.value=expression;
-  showFact(expression,result);
- }catch{
-  expression='';
-  display.value='Error';
- }
-}
-
-function showFact(n,value){
- const bot=document.getElementById('botWrap');
- const number=document.getElementById('botNumber');
- const text=document.getElementById('botText');
- const status=document.getElementById('status');
-
- const key=String(n);
- let fact=factMap.get(key);
-
- if(fact){
-  number.textContent=key;
-  document.querySelector('.speech-title').textContent=fact[0];
-  text.textContent=fact[1];
- }else{
-  number.textContent=key;
-  document.querySelector('.speech-title').textContent='🔢 NUMBER DISCOVERED';
-  const kind=Number.isInteger(value)?
-   (value%2===0?'even':'odd'):'decimal';
-  text.textContent=`${key} is a ${kind} number. Its square is ${(value*value).toLocaleString()}. Keep exploring!`;
- }
-
- lastFact=number.textContent+': '+text.textContent;
- status.textContent='🎉 Meme Bot found a reference for '+key+'!';
-
- bot.classList.remove('hidden');
- bot.classList.remove('active');
-
- // Restart entrance animation
- void bot.offsetWidth;
- bot.classList.add('active');
-}
-
-function closeBot(){
- const bot=document.getElementById('botWrap');
- bot.classList.remove('active');
- bot.classList.add('hidden');
- document.getElementById('status').textContent=
- '🤖 Meme Bot is waiting for your next calculation!';
-}
-
-async function share(){
- const message='🤖 MemeCalc: '+lastFact+
- '\nTry MemeCalc yourself: '+location.href;
- try{
-  if(navigator.share){
-   await navigator.share({title:'MemeCalc',text:message});
-  }else{
-   await navigator.clipboard.writeText(message);
-   alert('Copied! Share it with your friends.');
+  function calculate() {
+    try {
+      let res = eval(expr).toString();
+      document.getElementById('calc-display').innerText = res;
+      expr = res;
+      let msg = memeFacts[res] || `Result is ${res}. That's ${res.length * 150} Aura points for doing basic math.`;
+      showBuddy("Number Buddy", msg, "😎");
+    } catch {
+      showBuddy("Number Buddy", "Bro broke math. Hit AC and try again.", "💀");
+    }
   }
- }catch(e){
-  if(e.name!=='AbortError')alert('Unable to share right now.');
- }
-}
 
-document.addEventListener('keydown',e=>{
- if(/^[0-9.+*/%-]$/.test(e.key))add(e.key);
- if(e.key==='Enter')calculate();
- if(e.key==='Backspace')del();
- if(e.key==='Escape')closeBot();
-});
+  function calcAura() {
+    let score = 0;
+    document.querySelectorAll('.aura-chk:checked').forEach(c => score += parseInt(c.value));
+    let tier = score >= 3000 ? "Untouchable Main Character 👑" : score >= 0 ? "Chill Side Character ✌️" : "Negative Aura Debt 💀";
+    showBuddy(`${score} Aura`, `${tier} — Screenshot this before your friends find out!`, score >= 0 ? "🔥" : "😭");
+  }
+
+  function showBuddy(title, text, emoji) {
+    document.getElementById('buddy-title').innerText = title + ":";
+    document.getElementById('buddy-text').innerText = text;
+    document.getElementById('buddy-face').innerText = emoji;
+    document.getElementById('buddy').classList.add('show');
+  }
+
+  function hideBuddy() {
+    document.getElementById('buddy').classList.remove('show');
+  }
 </script>
-</body>
-</html>
-
