@@ -1,205 +1,332 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Meme & Fact Calculator</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; background: #0f172a; color: #f8fafc;
-      display: flex; flex-direction: column; align-items: center;
-      min-height: 100vh; padding: 16px;
-    }
-    h1 { font-size: 1.2rem; margin: 4px 0 12px; color: #38bdf8; text-align: center; }
-    .calc {
-      width: 100%; max-width: 360px; background: #1e293b;
-      border-radius: 20px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-    }
-    .display {
-      width: 100%; background: #0f172a; color: #fff; border: none;
-      border-radius: 12px; padding: 18px 14px; font-size: 2rem;
-      text-align: right; margin-bottom: 14px; overflow-x: auto;
-    }
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    button {
-      padding: 18px 0; font-size: 1.3rem; font-weight: 600;
-      border: none; border-radius: 12px; background: #334155; color: #fff;
-      cursor: pointer; touch-action: manipulation;
-    }
-    button:active { transform: scale(0.96); }
-    .op { background: #0284c7; }
-    .eq { background: #22c55e; color: #052e16; grid-column: span 2; }
-    .clr { background: #ef4444; }
-    .ad-slot {
-      width: 100%; max-width: 360px; min-height: 60px; margin-top: 16px;
-      background: #1e293b; border: 1px dashed #475569; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.75rem; color: #94a3b8; text-align: center; padding: 8px;
-    }
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      align-items: center; justify-content: center; padding: 20px; z-index: 99;
-    }
-    .modal {
-      background: #1e293b; border: 2px solid #38bdf8; border-radius: 20px;
-      padding: 22px; max-width: 340px; width: 100%; text-align: center;
-      animation: pop 0.2s ease-out;
-    }
-    @keyframes pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .badge {
-      display: inline-block; background: #38bdf8; color: #0f172a;
-      font-weight: 800; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem;
-    }
-    .modal h2 { font-size: 2.2rem; margin: 10px 0 6px; color: #facc15; }
-    .modal p { font-size: 1rem; line-height: 1.45; color: #e2e8f0; margin: 8px 0 18px; }
-    .modal-btns { display: flex; gap: 10px; }
-    .modal-btns button { flex: 1; padding: 12px; font-size: 1rem; }
-    .share-btn { background: #22c55e; color: #052e16; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemeCalc - Viral Number Calculator</title>
+<meta name="description" content="Calculate numbers, discover viral memes and uncover interesting facts with MemeCalc.">
+
+<!-- GOOGLE ADSENSE: ADD YOUR PUBLISHER ID -->
+<!-- Replace ca-pub-XXXXXXXXXXXXXXXX with your real ID -->
+<!-- Uncomment after getting your AdSense account -->
+<!--
+<script async
+src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+crossorigin="anonymous"></script>
+-->
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;padding:25px 15px;
+background:radial-gradient(circle at top,#172554,#020617 65%);
+color:#fff;font-family:system-ui,sans-serif;
+display:flex;align-items:center;flex-direction:column
+}
+header{text-align:center;margin:10px 0 25px}
+.logo{font-size:36px}
+h1{margin:5px;color:#38bdf8;font-size:30px}
+header p{color:#94a3b8;margin:5px}
+.container{width:100%;max-width:390px}
+.calculator{
+background:#111c32;padding:20px;border-radius:25px;
+border:1px solid #263b5c;
+box-shadow:0 20px 60px #0008
+}
+.display{
+width:100%;height:90px;background:#020617;
+border:1px solid #263b5c;border-radius:15px;
+color:#fff;font-size:34px;text-align:right;
+padding:15px;margin-bottom:15px;outline:none
+}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+button{
+border:0;border-radius:13px;padding:19px 5px;
+font-size:20px;font-weight:700;
+background:#24334d;color:white;cursor:pointer;
+transition:.15s
+}
+button:active{transform:scale(.94)}
+.op{background:#075985}
+.clear{background:#991b1b}
+.equal{background:#16a34a;grid-column:span 2}
+.ad{
+margin-top:20px;min-height:90px;
+border:1px dashed #475569;border-radius:15px;
+display:flex;align-items:center;justify-content:center;
+color:#64748b;font-size:12px;text-align:center;
+padding:10px
+}
+.history{
+margin-top:18px;padding:16px;
+background:#111c32;border-radius:16px;
+color:#94a3b8;text-align:center;font-size:13px
+}
+footer{margin:25px;color:#64748b;font-size:12px;text-align:center}
+.modal-bg{
+display:none;position:fixed;inset:0;
+background:#000c;z-index:10;
+align-items:center;justify-content:center;padding:20px
+}
+.modal{
+width:100%;max-width:350px;background:#111c32;
+border:1px solid #38bdf8;border-radius:24px;
+padding:25px;text-align:center;
+animation:pop .25s ease
+}
+@keyframes pop{
+from{transform:scale(.8);opacity:0}
+to{transform:scale(1);opacity:1}
+}
+.tag{
+background:#0c4a6e;color:#7dd3fc;
+padding:7px 14px;border-radius:30px;font-size:12px;
+font-weight:800
+}
+.modal h2{font-size:55px;color:#facc15;margin:15px 0}
+.modal p{line-height:1.6;color:#cbd5e1}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1;font-size:15px;padding:13px}
+.share{background:#16a34a}
+.close{background:#334155}
+</style>
 </head>
+
 <body>
-  <h1>🧮 Viral Number & Meme Calc</h1>
-  <div class="calc">
-    <input type="text" id="disp" class="display" value="0" readonly />
-    <div class="grid">
-      <button class="clr" onclick="clr()">C</button>
-      <button onclick="del()">⌫</button>
-      <button class="op" onclick="add('%')">%</button>
-      <button class="op" onclick="add('/')">÷</button>
-      <button onclick="add('7')">7</button>
-      <button onclick="add('8')">8</button>
-      <button onclick="add('9')">9</button>
-      <button class="op" onclick="add('*')">×</button>
-      <button onclick="add('4')">4</button>
-      <button onclick="add('5')">5</button>
-      <button onclick="add('6')">6</button>
-      <button class="op" onclick="add('-')">−</button>
-      <button onclick="add('1')">1</button>
-      <button onclick="add('2')">2</button>
-      <button onclick="add('3')">3</button>
-      <button class="op" onclick="add('+')">+</button>
-      <button onclick="add('0')">0</button>
-      <button onclick="add('.')">.</button>
-      <button class="eq" onclick="calc()">=</button>
-    </div>
-  </div>
+<header>
+<div class="logo">🧮</div>
+<h1>MEMECALC</h1>
+<p>Numbers have stories. Find yours. 🚀</p>
+</header>
 
-  <!-- PASTE YOUR ADSTERRA OR MONETAG BANNER SCRIPT INSIDE THIS DIV -->
-  <div class="ad-slot" id="ad-container">
-    Ad Space (Paste your Adsterra/Monetag banner script here)
-  </div>
+<main class="container">
+<div class="calculator">
+<input class="display" id="display" value="0" readonly>
 
-  <div class="modal-bg" id="modalBg" onclick="closeModal(event)">
-    <div class="modal" onclick="event.stopPropagation()">
-      <span class="badge" id="badge">REFERENCE FOUND</span>
-      <h2 id="mNum">69</h2>
-      <p id="mText">Loading reference...</p>
-      <div class="modal-btns">
-        <button class="share-btn" onclick="shareFact()">Share 🔥</button>
-        <button onclick="closeModal()">Close</button>
-      </div>
-    </div>
-  </div>
+<div class="grid">
+<button class="clear" onclick="clearCalc()">AC</button>
+<button onclick="del()">⌫</button>
+<button class="op" onclick="percent()">%</button>
+<button class="op" onclick="add('/')">÷</button>
 
-  <script>
-    const disp = document.getElementById('disp');
-    let currentExpr = '';
-    let lastFact = '';
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="op" onclick="add('*')">×</button>
 
-    const memes = {
-      "67": { tag: "🔥 VIRAL MEME", text: "6-7!! LaMelo Ball's 6'7\" height edit & the viral TikTok/Reels brainrot trend!" },
-      "69": { tag: "😏 LEGENDARY NUMBER", text: "Nice. The undisputed internet classic. No further explanation needed." },
-      "420": { tag: "🌿 POP CULTURE", text: "420 — Global internet meme code and pop-culture legend since 1971." },
-      "404": { tag: "💻 TECH MEME", text: "Error 404: Brain cells not found! Just like a missing webpage." },
-      "777": { tag: "🎰 JACKPOT", text: "777 — Ultimate lucky number & Thala energy multiplied by 111!" },
-      "7": { tag: "🏏 THALA FOR A REASON", text: "7 — Jersey #7, 7 days in a week, 7 wonders. Thala for a reason!" },
-      "143": { tag: "❤️ PAGER CODE", text: "1-4-3 = 'I Love You' (1 letter, 4 letters, 3 letters)!" },
-      "80085": { tag: "📟 RETRO CLASSIC", text: "80085 — The oldest school-calculator trick in human history." },
-      "9000": { tag: "⚡ ANIME REFERENCE", text: "IT'S OVER 9000!! — Vegeta's iconic Dragon Ball Z scouter meltdown!" },
-      "1947": { tag: "🇮🇳 HISTORIC YEAR", text: "1947 — The year India gained independence!" },
-      "2026": { tag: "🎮 GAMING YEAR", text: "2026 — The year GTA 6 finally drops on consoles (and your PC upgrade grind begins)!" }
-    };
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="op" onclick="add('-')">−</button>
 
-    function add(v) {
-      if (disp.value === '0' && v !== '.') currentExpr = '';
-      currentExpr += v;
-      disp.value = currentExpr;
-    }
-    function clr() { currentExpr = ''; disp.value = '0'; }
-    function del() {
-      currentExpr = currentExpr.slice(0, -1);
-      disp.value = currentExpr || '0';
-    }
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="op" onclick="add('+')">+</button>
 
-    async function calc() {
-      if (!currentExpr) return;
-      try {
-        const res = Function('"use strict";return (' + currentExpr + ')')();
-        if (!isFinite(res)) { disp.value = 'Error'; currentExpr = ''; return; }
-        const clean = Number(res.toFixed(6)).toString();
-        disp.value = clean;
-        currentExpr = clean;
-        await showReference(clean, res);
-      } catch {
-        disp.value = 'Error';
-        currentExpr = '';
-      }
-    }
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+</div>
 
-    async function showReference(numStr, numVal) {
-      const modal = document.getElementById('modalBg');
-      const badge = document.getElementById('badge');
-      const mNum = document.getElementById('mNum');
-      const mText = document.getElementById('mText');
+<!-- GOOGLE ADSENSE AD UNIT -->
+<div class="ad">
+<!-- Replace the IDs and uncomment after approval -->
+<!--
+<ins class="adsbygoogle"
+style="display:block"
+data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+data-ad-slot="XXXXXXXXXX"
+data-ad-format="auto"
+data-full-width-responsive="true"></ins>
+<script>
+(adsbygoogle=window.adsbygoogle||[]).push({});
+</script>
+-->
+ADVERTISEMENT SPACE
+</div>
 
-      mNum.textContent = numStr;
-      modal.style.display = 'flex';
+<div class="history" id="status">
+🔥 Ready to discover your number?
+</div>
+</main>
 
-      if (memes[numStr]) {
-        badge.textContent = memes[numStr].tag;
-        mText.textContent = memes[numStr].text;
-        lastFact = `${numStr}: ${memes[numStr].text}`;
-        return;
-      }
+<div class="modal-bg" id="modal">
+<div class="modal">
+<span class="tag" id="tag">REFERENCE FOUND</span>
+<h2 id="number">69</h2>
+<p id="fact">Interesting fact goes here.</p>
+<div class="actions">
+<button class="share" onclick="share()">Share 🔥</button>
+<button class="close" onclick="closeModal()">Close</button>
+</div>
+</div>
+</div>
 
-      badge.textContent = "🌍 REAL-WORLD REFERENCE";
-      mText.textContent = "Searching reference for " + numStr + "...";
+<footer>
+MemeCalc © 2026 · Made for fun ❤️
+</footer>
 
-      const intVal = Math.round(numVal);
-      try {
-        const wikiRes = await fetch(`https://wikipedia.org{intVal}_(number)`);
-        if (wikiRes.ok) {
-          const data = await wikiRes.json();
-          if (data.extract && !data.extract.includes("may refer to")) {
-            const shortText = data.extract.split('. ').slice(0, 2).join('. ') + '.';
-            mText.textContent = shortText;
-            lastFact = `${numStr}: ${shortText}`;
-            return;
-          }
-        }
-      } catch (e) {}
+<script>
+const display=document.getElementById('display');
+let expression='',lastFact='';
 
-      // Smart math & trivia fallback for any decimal or huge number
-      const isEven = Number.isInteger(numVal) ? (numVal % 2 === 0 ? "an even integer" : "an odd integer") : "a decimal number";
-      const sq = (numVal * numVal).toLocaleString();
-      const fallback = `${numStr} is ${isEven}. Squared, it equals ${sq}, and in binary it represents ${Math.abs(intVal).toString(2).slice(0, 12)}${Math.abs(intVal) > 4095 ? '...' : ''}.`;
-      mText.textContent = fallback;
-      lastFact = `${numStr}: ${fallback}`;
-    }
+const facts={
+"67":["🔥 VIRAL MEME","6-7! A viral internet trend associated with basketball and social media."],
+"69":["😏 LEGENDARY","One of the internet's most recognizable number memes."],
+"420":["🌿 POP CULTURE","A famous number associated with cannabis culture and internet memes."],
+"404":["💻 TECH MEME","Error 404: Brain cells not found!"],
+"777":["🎰 LUCKY NUMBER","777 is widely associated with jackpots and good fortune."],
+"7":["🏏 THALA ENERGY","Jersey number 7 is iconic in Indian cricket."],
+"143":["❤️ SECRET CODE","1-4-3 represents I Love You."],
+"80085":["📟 CLASSIC","A classic calculator number joke."],
+"9000":["⚡ ANIME","It's over 9000! A famous Dragon Ball Z reference."],
+"1947":["🇮🇳 HISTORY","India became independent in 1947."],
+"2026":["🎮 GAMING","A huge year for gaming fans!"],
+"100":["💯 PERFECT","100 represents a perfect score."],
+"101":["📚 EDUCATION","101 is often used to mean beginner-level knowledge."],
+"4040":["💻 TECH","A number inspired by the famous 404 error."],
+"365":["📅 CALENDAR","A common year has 365 days."],
+"24":["⏰ TIME","There are 24 hours in a day."],
+"360":["🔄 GEOMETRY","A full circle contains 360 degrees."],
+"256":["💾 COMPUTING","256 is 2 to the power of 8."],
+"1024":["💻 COMPUTING","1024 is 2 to the power of 10."]
+};
 
-    function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+function add(v){
+if(display.value==='Error')clearCalc();
+if(expression.length>30)return;
+expression+=v;
+display.value=expression;
+}
 
-    function shareFact() {
-      const shareMsg = `🧮 I just got ${lastFact}\nTry your own numbers here: ${window.location.href}`;
-      if (navigator.share) {
-        navigator.share({ title: 'Viral Number Calc', text: shareMsg });
-      } else {
-        navigator.clipboard.writeText(shareMsg);
-        alert('Copied to clipboard! Paste it on WhatsApp or Reels.');
-      }
-    }
-  </script>
+function clearCalc(){
+expression='';
+display.value='0';
+}
+
+function del(){
+expression=expression.slice(0,-1);
+display.value=expression||'0';
+}
+
+function percent(){
+if(!expression)return;
+try{
+let value=safeCalculate(expression);
+expression=String(value/100);
+display.value=expression;
+}catch{
+clearCalc();
+display.value='Error';
+}
+}
+
+// Safe arithmetic parser: no eval or Function()
+function safeCalculate(input){
+let tokens=input.match(/\d*\.?\d+|[()+\-*/%]/g);
+if(!tokens||tokens.join('')!==input)throw Error('Invalid');
+
+let i=0;
+function primary(){
+let t=tokens[i++];
+if(t==='-')return -primary();
+if(t==='+')return primary();
+if(t==='('){
+let v=addExpr();
+if(tokens[i++]!==')')throw Error('Bracket');
+return v;
+}
+let n=Number(t);
+if(!Number.isFinite(n))throw Error('Number');
+return n;
+}
+function mul(){
+let v=primary();
+while(['*','/','%'].includes(tokens[i])){
+let op=tokens[i++];
+let b=primary();
+if((op==='/'||op==='%')&&b===0)throw Error('Zero');
+v=op==='*'?v*b:op==='/'?v/b:v%b;
+}
+return v;
+}
+function addExpr(){
+let v=mul();
+while(tokens[i]==='+'||tokens[i]==='-'){
+let op=tokens[i++];
+let b=mul();
+v=op==='+'?v+b:v-b;
+}
+return v;
+}
+let result=addExpr();
+if(i!==tokens.length||!Number.isFinite(result))throw Error('Invalid');
+return result;
+}
+
+function calculate(){
+if(!expression)return;
+try{
+let result=safeCalculate(expression);
+result=Number(result.toPrecision(10));
+expression=String(result);
+display.value=expression;
+showFact(expression,result);
+}catch{
+display.value='Error';
+expression='';
+}
+}
+
+function showFact(n,value){
+let fact=facts[n];
+let tag=document.getElementById('tag');
+let num=document.getElementById('number');
+let text=document.getElementById('fact');
+
+num.textContent=n;
+
+if(fact){
+tag.textContent=fact[0];
+text.textContent=fact[1];
+}else{
+tag.textContent='🔢 NUMBER DISCOVERED';
+let type=Number.isInteger(value)?
+(value%2===0?'even':'odd'):'decimal';
+text.textContent=`${n} is ${type}. Its square is ${(value*value).toLocaleString()}. Keep exploring numbers!`;
+}
+lastFact=`${n}: ${text.textContent}`;
+document.getElementById('modal').style.display='flex';
+document.getElementById('status').textContent='🎉 Reference discovered!';
+}
+
+function closeModal(){
+document.getElementById('modal').style.display='none';
+}
+
+async function share(){
+let message='🧮 MemeCalc: '+lastFact+'\nTry MemeCalc yourself!';
+try{
+if(navigator.share){
+await navigator.share({title:'MemeCalc',text:message});
+}else{
+await navigator.clipboard.writeText(message);
+alert('Copied! Share it with your friends.');
+}
+}catch(e){
+if(e.name!=='AbortError')alert('Unable to share right now.');
+}
+}
+
+document.addEventListener('keydown',e=>{
+if(/^[0-9.+*/%-]$/.test(e.key))add(e.key);
+if(e.key==='Enter')calculate();
+if(e.key==='Backspace')del();
+if(e.key==='Escape')closeModal();
+});
+</script>
 </body>
-    </html>
-    
+</html>
